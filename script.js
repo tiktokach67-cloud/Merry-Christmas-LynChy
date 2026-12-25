@@ -704,16 +704,21 @@
      Starts ONLY when the gift is unwrapped, then stays locked on loop
      ======================================================================== */
 
+  const SONG_SRC = 'audio/christmas-song.mp3';
   let hasUnwrapped = false;
   let musicPlaying = false;
 
   function updateMusicButtonUI() {
+    el.btnMusic.classList.toggle('hidden', !hasUnwrapped);
     el.btnMusic.classList.toggle('active', musicPlaying);
-    el.musicLabel.textContent = musicPlaying ? 'Playing ♪' : 'Unwrap for Song';
+    el.musicLabel.textContent = 'Playing ♪';
   }
 
   function startSong() {
     if (!el.bgAudio || !hasUnwrapped) return;
+    if (!el.bgAudio.getAttribute('src')) {
+      el.bgAudio.setAttribute('src', SONG_SRC);
+    }
     el.bgAudio.loop = true;
     el.bgAudio.volume = 0.85;
     if (!el.bgAudio.paused && musicPlaying) return;
@@ -724,28 +729,34 @@
           musicPlaying = true;
           updateMusicButtonUI();
         })
-        .catch(() => {});
+        .catch(() => {
+          updateMusicButtonUI();
+        });
     } else {
       musicPlaying = true;
       updateMusicButtonUI();
     }
   }
 
+  function stopAndUnloadSong() {
+    hasUnwrapped = false;
+    musicPlaying = false;
+    if (el.bgAudio) {
+      el.bgAudio.pause();
+      el.bgAudio.removeAttribute('src');
+      el.bgAudio.load();
+    }
+    updateMusicButtonUI();
+  }
+
   function initLockedMusic() {
     if (!el.bgAudio) return;
-    el.bgAudio.loop = true;
-    el.bgAudio.volume = 0.85;
-    el.bgAudio.pause();
-    el.bgAudio.currentTime = 0;
-    updateMusicButtonUI();
+    stopAndUnloadSong();
 
     // Strictly block any playback while gift is still wrapped
     el.bgAudio.addEventListener('play', () => {
       if (!hasUnwrapped) {
-        el.bgAudio.pause();
-        el.bgAudio.currentTime = 0;
-        musicPlaying = false;
-        updateMusicButtonUI();
+        stopAndUnloadSong();
       }
     });
 
@@ -799,13 +810,7 @@
   }
 
   function replayUnwrap() {
-    hasUnwrapped = false;
-    musicPlaying = false;
-    if (el.bgAudio) {
-      el.bgAudio.pause();
-      el.bgAudio.currentTime = 0;
-    }
-    updateMusicButtonUI();
+    stopAndUnloadSong();
     el.surpriseMain.classList.add('hidden');
     el.introStage.classList.remove('hidden', 'leaving');
     el.giftBox.classList.remove('opening');
