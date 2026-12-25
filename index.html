@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#071226" />
   <title>Merry Christmas, LynChy ❄️</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -81,9 +81,9 @@
 
   <!-- Top Floating Controls -->
   <header class="floating-controls">
-    <button type="button" class="glass-pill active" id="btn-music" title="Christmas Song Playing on Continuous Loop">
+    <button type="button" class="glass-pill" id="btn-music" title="Song starts when you unwrap the gift">
       <span class="pill-icon" id="music-icon">♪</span>
-      <span id="music-label">Playing ♪</span>
+      <span id="music-label">Unwrap for Song</span>
     </button>
 
     <button type="button" class="glass-pill active" id="btn-snow-mode" title="Trigger extra Winter Blizzard frost gust">
@@ -342,8 +342,8 @@
     </div>
   </div>
 
-  <!-- Seamless Continuous Looping Christmas Song Audio -->
-  <audio id="bg-audio" src="audio/christmas-song.mp3" loop autoplay preload="auto"></audio>
+  <!-- Seamless Continuous Looping Christmas Song Audio (plays on unwrap only) -->
+  <audio id="bg-audio" src="audio/christmas-song.mp3" loop preload="auto"></audio>
 
   <!-- Toast -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>

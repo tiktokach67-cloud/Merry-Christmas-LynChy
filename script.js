@@ -701,18 +701,19 @@
 
   /* ========================================================================
      LOCKED CONTINUOUS LOOPING MP3 SONG PLAYER (audio/christmas-song.mp3)
-     Starts automatically on load / first tap and cannot be stopped
+     Starts ONLY when the gift is unwrapped, then stays locked on loop
      ======================================================================== */
 
+  let hasUnwrapped = false;
   let musicPlaying = false;
 
   function updateMusicButtonUI() {
-    el.btnMusic.classList.add('active');
-    el.musicLabel.textContent = 'Playing ♪';
+    el.btnMusic.classList.toggle('active', musicPlaying);
+    el.musicLabel.textContent = musicPlaying ? 'Playing ♪' : 'Unwrap for Song';
   }
 
   function startSong() {
-    if (!el.bgAudio) return;
+    if (!el.bgAudio || !hasUnwrapped) return;
     el.bgAudio.loop = true;
     el.bgAudio.volume = 0.85;
     if (!el.bgAudio.paused && musicPlaying) return;
@@ -723,9 +724,7 @@
           musicPlaying = true;
           updateMusicButtonUI();
         })
-        .catch(() => {
-          // Will automatically start on the very first user tap/click
-        });
+        .catch(() => {});
     } else {
       musicPlaying = true;
       updateMusicButtonUI();
@@ -736,33 +735,28 @@
     if (!el.bgAudio) return;
     el.bgAudio.loop = true;
     el.bgAudio.volume = 0.85;
+    updateMusicButtonUI();
 
-    // Prevent pausing once started so the song stays locked playing
+    // Prevent pausing once unwrapped so the song stays locked playing
     el.bgAudio.addEventListener('pause', () => {
-      if (musicPlaying) {
+      if (hasUnwrapped && musicPlaying) {
         el.bgAudio.play().catch(() => {});
       }
     });
 
     el.bgAudio.addEventListener('ended', () => {
-      el.bgAudio.currentTime = 0;
-      el.bgAudio.play().catch(() => {});
-    });
-
-    // Try immediate autoplay; also guarantee start on first user gesture anywhere
-    startSong();
-    const unlockOnce = () => {
-      startSong();
-      if (musicPlaying) {
-        document.removeEventListener('pointerdown', unlockOnce);
-        document.removeEventListener('keydown', unlockOnce);
+      if (hasUnwrapped) {
+        el.bgAudio.currentTime = 0;
+        el.bgAudio.play().catch(() => {});
       }
-    };
-    document.addEventListener('pointerdown', unlockOnce, { passive: true });
-    document.addEventListener('keydown', unlockOnce, { passive: true });
+    });
   }
 
   function toggleMusic() {
+    if (!hasUnwrapped) {
+      showToast('Unwrap the gift box to start the song! 🎁♪');
+      return;
+    }
     startSong();
     showToast('♪ Christmas song is locked on loop for LynChy ♥');
   }
@@ -773,6 +767,7 @@
 
   function unwrapSurprise() {
     if (el.giftBox.classList.contains('opening')) return;
+    hasUnwrapped = true;
     el.giftBox.classList.add('opening');
     if (el.giftLightBeam) el.giftLightBeam.classList.add('erupt');
     startSong();
@@ -827,6 +822,24 @@
       const normalized = (e.clientX / Math.max(1, W) - 0.5) * 2;
       targetWind = normalized * 1.1;
     }, { passive: true });
+
+    // Prevent double-click / mobile double-tap zoom across all platforms
+    document.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+    }, { passive: false });
+
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 320 && !e.target.closest('button, a')) {
+        e.preventDefault();
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
+
+    document.addEventListener('gesturestart', (e) => {
+      e.preventDefault();
+    });
 
     // Click anywhere on background to scatter icy frost crystals
     document.addEventListener('click', (e) => {
