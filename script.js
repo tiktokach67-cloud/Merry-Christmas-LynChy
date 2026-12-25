@@ -735,7 +735,19 @@
     if (!el.bgAudio) return;
     el.bgAudio.loop = true;
     el.bgAudio.volume = 0.85;
+    el.bgAudio.pause();
+    el.bgAudio.currentTime = 0;
     updateMusicButtonUI();
+
+    // Strictly block any playback while gift is still wrapped
+    el.bgAudio.addEventListener('play', () => {
+      if (!hasUnwrapped) {
+        el.bgAudio.pause();
+        el.bgAudio.currentTime = 0;
+        musicPlaying = false;
+        updateMusicButtonUI();
+      }
+    });
 
     // Prevent pausing once unwrapped so the song stays locked playing
     el.bgAudio.addEventListener('pause', () => {
@@ -787,6 +799,13 @@
   }
 
   function replayUnwrap() {
+    hasUnwrapped = false;
+    musicPlaying = false;
+    if (el.bgAudio) {
+      el.bgAudio.pause();
+      el.bgAudio.currentTime = 0;
+    }
+    updateMusicButtonUI();
     el.surpriseMain.classList.add('hidden');
     el.introStage.classList.remove('hidden', 'leaving');
     el.giftBox.classList.remove('opening');
